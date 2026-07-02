@@ -64,7 +64,9 @@ Repository = "https://github.com/asavinov/intelligent-trading-bot"
 [tool.setuptools]
 packages = [
     "common", "inputs", "outputs", "scripts", "service",
-    "backend", "backend.core", "backend.ai",
+    "backend", "backend.core", "backend.ai", "backend.domain",
+    "backend.portfolio", "backend.risk", "backend.broker",
+    "backend.paper_trading",
 ]
 include-package-data = false
 
