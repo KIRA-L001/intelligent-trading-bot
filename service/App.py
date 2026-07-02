@@ -1,13 +1,18 @@
 from pathlib import Path
 from typing import Union
 import json
+import logging
 from datetime import datetime, date, timedelta
-import re
 
 import pandas as pd
 
 from common.model_store import *
 from common.types import AccountBalances, MT5AccountInfo
+
+from backend.core.config import load_config_file, validate_config
+from backend.core.exceptions import ConfigValidationError
+
+log = logging.getLogger("app")
 
 PACKAGE_ROOT = Path(__file__).parent.parent
 #PACKAGE_PARENT = '..'
@@ -221,17 +226,24 @@ def problems_exist():
 
 
 def load_config(config_file):
+    """Load a JSONC configuration file into ``App.config``.
+
+    Uses the string-aware JSONC parser from ``backend.core.config`` (which,
+    unlike the old ``re.sub("//.*$")`` stripper, does not corrupt values that
+    contain ``//`` such as URLs or UNC paths). Schema validation is advisory
+    here: a validation failure is logged as a warning but does not block
+    loading, preserving backward compatibility with existing config files.
+    """
     if config_file:
         config_file_path = PACKAGE_ROOT / config_file
-        with open(config_file_path, encoding='utf-8') as json_file:
-            #conf_str = json.load(json_file)
-            conf_str = json_file.read()
+        conf_json = load_config_file(config_file_path)
 
-            # Remove everything starting with // and till the line end
-            conf_str = re.sub(r"//.*$", "", conf_str, flags=re.M)
+        try:
+            validate_config(conf_json)
+        except ConfigValidationError as e:
+            log.warning(f"Configuration validation warning for {config_file}: {e}")
 
-            conf_json = json.loads(conf_str)
-            App.config.update(conf_json)
+        App.config.update(conf_json)
 
 
 if __name__ == "__main__":

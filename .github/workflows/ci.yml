@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+
+jobs:
+  backend-core:
+    name: Backend core (lint, types, tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install foundation + dev dependencies
+        # The backend.core foundation depends only on the standard library +
+        # pydantic, so CI stays fast and reliable and does not need the native
+        # ML/TA stack (ta-lib, tensorflow). The heavy integration tests skip
+        # automatically when pandas is absent (pytest.importorskip).
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pydantic pytest ruff mypy
+
+      - name: Ruff (lint)
+        run: python -m ruff check backend/
+
+      - name: Mypy (type check)
+        run: python -m mypy
+
+      - name: Pytest (backend)
+        run: python -m pytest tests/backend/ -ra
