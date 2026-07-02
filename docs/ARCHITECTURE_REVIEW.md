@@ -231,6 +231,20 @@ Sequenced so that **each phase compiles, keeps existing CLIs/service working, an
 
 ---
 
+## 7a. Progress Log
+
+- ✅ **Phase 0 — Foundations** (complete): safe JSONC parser + pydantic `Config`
+  (P4 fixed), unified logging (P5), `AppContext`/`ServerState` DI seed (P1 seam),
+  `service.App.load_config` wired to the safe loader, tooling (ruff/mypy/pytest)
+  + CI. See [BACKEND.md](BACKEND.md).
+- ✅ **Phase 1 — Plugin registries** (complete): generic `Registry[T]`, the
+  `Model` interface, a lazy algorithm registry (gb/nn/lc/svc) and the plugin
+  catalog (`backend/plugins.py`) with all built-in generator/venue names (P3
+  seam). Rewiring the legacy `if/elif` dispatch to consult the registries is the
+  next step (deferred to a full ML environment so regressions can be executed).
+- Status: 67 backend tests green, ruff + mypy clean; legacy suite skips cleanly
+  without the native stack.
+
 ## 8. Recommended Starting Point
 
 Begin with **Phase 0** — specifically the `AppContext` + typed `Config` + registry scaffolding — because it is (a) zero-behavior-change, (b) the prerequisite that unlocks DI, testing, multi-asset, and the API, and (c) the safest possible first commit against a codebase with no test safety net.

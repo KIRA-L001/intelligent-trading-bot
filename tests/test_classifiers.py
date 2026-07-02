@@ -1,5 +1,10 @@
 import pytest
 
+# Requires the full native ML stack; skip in a minimal environment.
+pytest.importorskip("pandas")
+pytest.importorskip("sklearn")
+pytest.importorskip("lightgbm")
+
 from common.utils import *
 from common.classifier_gb import train_predict_gb
 from common.classifier_nn import train_predict_nn

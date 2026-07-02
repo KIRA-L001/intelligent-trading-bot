@@ -1,4 +1,11 @@
 import pytest
+
+# These tests exercise the legacy pipeline, which requires the full native ML/TA
+# stack (pandas, sklearn, ta-lib, numba). Skip cleanly when it is absent so the
+# suite still runs in a minimal (backend-core-only) environment.
+pytest.importorskip("pandas")
+pytest.importorskip("sklearn")
+
 import numpy.testing as npt
 
 from common.utils import *

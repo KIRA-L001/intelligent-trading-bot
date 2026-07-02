@@ -1,4 +1,9 @@
 import pytest
+
+# Requires the full native ML/TA stack; skip in a minimal environment.
+pytest.importorskip("pandas")
+pytest.importorskip("sklearn")
+
 import numpy.testing as npt
 
 from common.utils import *
