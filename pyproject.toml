@@ -66,7 +66,7 @@ packages = [
     "common", "inputs", "outputs", "scripts", "service",
     "backend", "backend.core", "backend.ai", "backend.domain",
     "backend.portfolio", "backend.risk", "backend.broker",
-    "backend.paper_trading",
+    "backend.paper_trading", "backend.backtesting",
 ]
 include-package-data = false
 
