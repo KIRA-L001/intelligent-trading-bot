@@ -30,6 +30,7 @@ dependencies = [
     "apscheduler",
     "click",
     "tqdm",
+    "pydantic>=2.5",  # Typed configuration and validation (backend.core.config)
 
     "numpy==2.*",
     "pandas==2.*",
@@ -48,9 +49,10 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = [
-    #"pytest >= 7.4",
-    #"ruff >= 0.2",
-    #"mypy >= 1.8",
+    "pytest >= 7.4",
+    "ruff >= 0.2",
+    "mypy >= 1.8",
+    "pydantic >= 2.5",
 ]
 
 [project.urls]
@@ -60,7 +62,10 @@ Repository = "https://github.com/asavinov/intelligent-trading-bot"
 "Bug Tracker" = "https://github.com/asavinov/intelligent-trading-bot/issues"
 
 [tool.setuptools]
-packages = ["common", "inputs", "outputs", "scripts", "service"]
+packages = [
+    "common", "inputs", "outputs", "scripts", "service",
+    "backend", "backend.core", "backend.ai",
+]
 include-package-data = false
 
 #[tool.setuptools.packages.find]
@@ -70,3 +75,33 @@ include-package-data = false
 # Optional: dynamic version from __version__ or git tag (needs setuptools-scm)
 # [tool.setuptools.dynamic]
 # version = {attr = "my_awesome_package.__version__"}
+
+# ==========================================================================
+# Tooling: pytest, ruff, mypy
+# ==========================================================================
+
+[tool.pytest.ini_options]
+# importlib mode avoids sys.path insertion that would let a test directory
+# named like a real package (e.g. tests/backend) shadow that package.
+addopts = "-ra --import-mode=importlib"
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+# Scope linting to the new backend during migration; the legacy packages are
+# cleaned up incrementally in later phases.
+extend-exclude = ["common", "inputs", "outputs", "scripts", "service"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["E501"]  # line length handled by the formatter
+
+[tool.mypy]
+python_version = "3.12"
+# Type-check only the new backend for now; broaden coverage in later phases.
+files = ["backend"]
+ignore_missing_imports = true
+warn_unused_ignores = true
+no_implicit_optional = true
