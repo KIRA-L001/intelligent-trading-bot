@@ -54,6 +54,15 @@ dev = [
     "mypy >= 1.8",
     "pydantic >= 2.5",
 ]
+# API + persistence layer (backend.api / backend.database). Pure-Python, so
+# these install cleanly without the native ML/TA stack.
+api = [
+    "fastapi >= 0.110",
+    "uvicorn[standard] >= 0.27",
+    "sqlalchemy >= 2.0",
+    "httpx >= 0.27",
+    "pydantic-settings >= 2.0",
+]
 
 [project.urls]
 Homepage = "https://github.com/asavinov/intelligent-trading-bot"
@@ -67,6 +76,7 @@ packages = [
     "backend", "backend.core", "backend.ai", "backend.domain",
     "backend.portfolio", "backend.risk", "backend.broker",
     "backend.paper_trading", "backend.backtesting",
+    "backend.database", "backend.api",
 ]
 include-package-data = false
 
@@ -99,6 +109,10 @@ extend-exclude = ["common", "inputs", "outputs", "scripts", "service"]
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]
 ignore = ["E501"]  # line length handled by the formatter
+
+[tool.ruff.lint.per-file-ignores]
+# FastAPI's `Depends()`/`Query()` in argument defaults is the intended idiom.
+"backend/api/*" = ["B008"]
 
 [tool.mypy]
 python_version = "3.12"
